@@ -4,33 +4,26 @@ use IEEE.numeric_std.all;
 
 entity bin2dec is
   port (
-    E : in std_logic_vector(4 downto 0);
+    E  : in  std_logic_vector(4 downto 0);
     S0 : out std_logic_vector(3 downto 0);
     S1 : out std_logic_vector(3 downto 0)
   );
 end entity bin2dec;
 
-  -- Implement the logic of turning it into the binary numbers
+-- Binary to decimal: E is 0 to 31, so the tens digit is only 0 to 3.
+-- S0 = units, S1 = tens (enonce section 2).
+-- Dataflow only: conditional signal assignments, no process.
 architecture arch of bin2dec is
 begin
-  process(E)
-    variable val   : integer range 0 to 31;
-    variable tens  : integer range 0 to 3;
-    variable units : integer range 0 to 9;
-  begin
-    val := to_integer(unsigned(E));
+  -- Tens digit: which decade E falls in
+  S1 <= "0011" when unsigned(E) >= 30 else
+        "0010" when unsigned(E) >= 20 else
+        "0001" when unsigned(E) >= 10 else
+        "0000";
 
-    if val >= 30 then
-      tens := 3; units := val - 30;
-    elsif val >= 20 then
-      tens := 2; units := val - 20;
-    elsif val >= 10 then
-      tens := 1; units := val - 10;
-    else
-      tens := 0; units := val;
-    end if;
-
-    S1 <= std_logic_vector(to_unsigned(tens, 4));
-    S0 <= std_logic_vector(to_unsigned(units, 4));
-  end process;
+  -- Units digit: E minus the tens part
+  S0 <= std_logic_vector(resize(unsigned(E) - 30, 4)) when unsigned(E) >= 30 else
+        std_logic_vector(resize(unsigned(E) - 20, 4)) when unsigned(E) >= 20 else
+        std_logic_vector(resize(unsigned(E) - 10, 4)) when unsigned(E) >= 10 else
+        E(3 downto 0);
 end arch;

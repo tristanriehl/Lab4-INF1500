@@ -1,30 +1,18 @@
-----------------------------------------------------------------------------------
--- Company: 
--- Engineer: 
--- 
--- Create Date: 
--- Design Name: 
--- Module Name: complt2 - Behavioral
--- Project Name: 
--- Target Devices: 
--- Tool Versions: 
--- Description: 
--- 
--- Dependencies: 
--- 
--- Revision:
--- Revision 0.01 - File Created
--- Additional Comments:
--- 
-----------------------------------------------------------------------------------
-
-
 library IEEE;
-use IEEE.STD_LOGIC_1164.ALL;
-
--- Uncomment the following library declaration if using
--- arithmetic functions with Signed or Unsigned values
-use IEEE.NUMERIC_STD.ALL;
+use IEEE.std_logic_1164.all;
+use IEEE.numeric_std.all;
 
 entity complt2 is
-  port()
+  port (
+    E : in  std_logic_vector(4 downto 0);
+    S : out std_logic_vector(4 downto 0)
+  );
+end entity complt2;
+
+-- Two's complement: invert all bits, then add 1.
+-- Example: E = 11011 -> not E = 00100 -> +1 = 00101.
+-- Dataflow only: concurrent signal assignment, no process.
+architecture arch of complt2 is
+begin
+  S <= std_logic_vector(unsigned(not E) + 1);
+end arch;
